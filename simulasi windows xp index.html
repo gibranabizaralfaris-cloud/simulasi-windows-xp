@@ -1,0 +1,1259 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1.0">
+<title>Windows XP Simulator</title>
+
+<style>
+*{box-sizing:border-box}
+html,body{
+  margin:0;
+  width:100%;
+  height:100%;
+  overflow:hidden;
+  font-family:Tahoma,Arial,sans-serif;
+}
+body{
+  background:#5db5ed;
+  user-select:none;
+}
+
+/* DESKTOP */
+#desktop{
+  position:absolute;
+  inset:0 0 40px 0;
+  overflow:hidden;
+  background:
+    linear-gradient(
+      to bottom,
+      #43a5e9 0%,
+      #8bd7f5 48%,
+      #8bcf51 49%,
+      #4c9b35 100%
+    );
+}
+
+/* clouds */
+.cloud{
+  position:absolute;
+  width:180px;
+  height:55px;
+  background:white;
+  border-radius:50px;
+  opacity:.82;
+}
+.cloud:before,
+.cloud:after{
+  content:"";
+  position:absolute;
+  background:white;
+  border-radius:50%;
+}
+.cloud:before{
+  width:80px;
+  height:80px;
+  left:25px;
+  top:-35px;
+}
+.cloud:after{
+  width:100px;
+  height:100px;
+  right:20px;
+  top:-48px;
+}
+.cloud1{left:10%;top:12%}
+.cloud2{right:10%;top:20%;transform:scale(.7)}
+
+/* DESKTOP ICONS */
+.desktopIcon{
+  position:absolute;
+  width:90px;
+  text-align:center;
+  color:white;
+  font-size:12px;
+  text-shadow:1px 1px 3px #000;
+  padding:5px;
+  cursor:pointer;
+  border:1px solid transparent;
+  border-radius:3px;
+}
+.desktopIcon:hover{
+  background:rgba(0,70,150,.25);
+  border:1px dotted white;
+}
+.desktopIcon .emoji{
+  font-size:40px;
+  height:47px;
+}
+#computerIcon{left:15px;top:15px}
+#documentsIcon{left:15px;top:105px}
+#recycleIcon{left:15px;top:195px}
+#notepadIcon{left:15px;top:285px}
+
+/* TASKBAR */
+#taskbar{
+  position:absolute;
+  bottom:0;
+  left:0;
+  right:0;
+  height:40px;
+  display:flex;
+  align-items:center;
+  z-index:10000;
+  background:linear-gradient(#3c9be8,#0756a6);
+  border-top:2px solid #73c0f7;
+}
+
+#startButton{
+  height:38px;
+  width:112px;
+  border:0;
+  border-radius:0 10px 10px 0;
+  background:linear-gradient(#5ecb52,#16840e);
+  color:white;
+  font-size:16px;
+  font-weight:bold;
+  text-shadow:1px 1px 2px #333;
+  cursor:pointer;
+}
+#startButton:hover{
+  background:linear-gradient(#70d765,#1b9c13);
+}
+
+#taskButtons{
+  flex:1;
+  display:flex;
+  gap:3px;
+  margin-left:5px;
+  overflow:hidden;
+}
+
+.taskButton{
+  height:31px;
+  min-width:135px;
+  max-width:210px;
+  padding:6px 10px;
+  color:white;
+  background:#1765aa;
+  border:1px solid #084984;
+  border-radius:3px;
+  overflow:hidden;
+  white-space:nowrap;
+  text-overflow:ellipsis;
+  cursor:pointer;
+}
+.taskButton.active{
+  background:#0d4d91;
+  box-shadow:inset 1px 1px 3px #063565;
+}
+
+#clock{
+  width:78px;
+  height:38px;
+  color:white;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  background:#1879c5;
+  border-left:1px solid #0d5c9e;
+  font-size:12px;
+}
+
+/* START MENU */
+#startMenu{
+  position:absolute;
+  display:none;
+  left:0;
+  bottom:40px;
+  width:410px;
+  height:465px;
+  background:white;
+  border:2px solid #0754a2;
+  border-radius:8px 8px 0 0;
+  box-shadow:4px 4px 15px #333;
+  z-index:9999;
+  overflow:hidden;
+}
+
+.startHeader{
+  height:70px;
+  padding:10px 15px;
+  color:white;
+  background:linear-gradient(#4ba8ef,#0a5ca9);
+  font-size:20px;
+  font-weight:bold;
+}
+.startHeader small{
+  font-size:11px;
+  font-weight:normal;
+}
+
+.startBody{
+  height:337px;
+  display:flex;
+}
+
+.programs{
+  width:58%;
+  padding:10px;
+}
+
+.program{
+  padding:9px 6px;
+  cursor:pointer;
+  border-radius:3px;
+  font-size:13px;
+}
+.program:hover{
+  background:#dceeff;
+}
+
+.startRight{
+  width:42%;
+  padding:12px;
+  background:#edf5fd;
+  font-size:12px;
+}
+
+.startRight div{
+  padding:9px 4px;
+  cursor:pointer;
+}
+.startRight div:hover{
+  background:#d6e9fa;
+}
+
+.startFooter{
+  height:56px;
+  background:#e8e8e8;
+  display:flex;
+  align-items:center;
+  justify-content:flex-end;
+  padding:8px;
+}
+
+.powerButton{
+  padding:8px 12px;
+  border:1px solid #888;
+  border-radius:4px;
+  cursor:pointer;
+}
+
+/* WINDOWS */
+.window{
+  position:absolute;
+  width:650px;
+  height:430px;
+  left:50%;
+  top:45%;
+  transform:translate(-50%,-50%);
+  background:#ece9d8;
+  border:3px solid #0754a2;
+  border-radius:8px 8px 3px 3px;
+  box-shadow:5px 7px 20px rgba(0,0,0,.45);
+  display:none;
+  overflow:hidden;
+  z-index:500;
+}
+
+.window.maximized{
+  left:0!important;
+  top:0!important;
+  width:100%!important;
+  height:100%!important;
+  transform:none!important;
+  border-radius:0;
+}
+
+.titlebar{
+  height:30px;
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  padding:3px 5px 3px 8px;
+  color:white;
+  font-size:13px;
+  font-weight:bold;
+  background:linear-gradient(#3e9bea,#0755a5);
+  cursor:move;
+}
+
+.window.inactive .titlebar{
+  background:linear-gradient(#8aabd0,#6685aa);
+}
+
+.controls{
+  display:flex;
+  gap:2px;
+}
+
+.controls button{
+  width:24px;
+  height:22px;
+  padding:0;
+  border:1px solid #164c83;
+  border-radius:3px;
+  background:#dbeafa;
+  font-weight:bold;
+  cursor:pointer;
+}
+.controls button:hover{
+  background:white;
+}
+
+.windowContent{
+  height:calc(100% - 30px);
+  background:white;
+  overflow:auto;
+}
+
+/* EXPLORER */
+.explorerBar{
+  padding:8px;
+  background:#eee;
+  border-bottom:1px solid #aaa;
+  font-size:12px;
+}
+.address{
+  display:inline-block;
+  width:75%;
+  margin-left:5px;
+  padding:5px;
+  background:white;
+  border:1px solid #999;
+}
+
+.files{
+  padding:20px;
+  display:flex;
+  gap:30px;
+  flex-wrap:wrap;
+}
+
+.file{
+  width:95px;
+  text-align:center;
+  font-size:12px;
+  cursor:pointer;
+}
+.fileIcon{
+  display:block;
+  font-size:43px;
+  margin-bottom:5px;
+}
+
+/* NOTEPAD */
+#notepad textarea{
+  width:100%;
+  height:100%;
+  resize:none;
+  border:0;
+  outline:0;
+  padding:10px;
+  font-family:Consolas,monospace;
+  font-size:14px;
+  user-select:text;
+}
+
+/* PAINT */
+.paintArea{
+  height:100%;
+  display:flex;
+  flex-direction:column;
+}
+.paintTools{
+  padding:7px;
+  background:#eee;
+  border-bottom:1px solid #aaa;
+}
+.paintTools button{
+  padding:5px 9px;
+  margin-right:3px;
+  cursor:pointer;
+}
+#paintCanvas{
+  flex:1;
+  width:100%;
+  background:white;
+  cursor:crosshair;
+}
+
+/* CALCULATOR */
+.calculator{
+  padding:15px;
+  width:270px;
+  margin:25px auto;
+}
+#calcDisplay{
+  width:100%;
+  height:50px;
+  text-align:right;
+  font-size:22px;
+  padding:8px;
+  border:2px inset #aaa;
+  margin-bottom:8px;
+}
+.calcGrid{
+  display:grid;
+  grid-template-columns:repeat(4,1fr);
+  gap:5px;
+}
+.calcGrid button{
+  height:45px;
+  font-size:16px;
+  cursor:pointer;
+}
+
+/* IE */
+.browser{
+  height:100%;
+  display:flex;
+  flex-direction:column;
+}
+.browserTools{
+  padding:7px;
+  background:#eee;
+  border-bottom:1px solid #aaa;
+}
+.browserTools input{
+  width:75%;
+  padding:6px;
+  user-select:text;
+}
+.browserTools button{
+  padding:6px 12px;
+}
+.browserPage{
+  flex:1;
+  padding:35px;
+  text-align:center;
+  overflow:auto;
+}
+.ieLogo{
+  font-size:60px;
+  color:#1264b1;
+  font-weight:bold;
+}
+
+/* CONTEXT MENU */
+#contextMenu{
+  display:none;
+  position:absolute;
+  width:190px;
+  background:#fff;
+  border:1px solid #777;
+  box-shadow:3px 3px 8px #555;
+  z-index:20000;
+}
+.contextItem{
+  padding:8px 12px;
+  font-size:12px;
+  cursor:pointer;
+}
+.contextItem:hover{
+  background:#316ac5;
+  color:white;
+}
+
+/* SHUTDOWN */
+#shutdownScreen{
+  position:absolute;
+  inset:0;
+  background:#111;
+  color:white;
+  display:none;
+  align-items:center;
+  justify-content:center;
+  flex-direction:column;
+  z-index:50000;
+  font-size:25px;
+}
+#shutdownScreen button{
+  padding:9px 20px;
+  cursor:pointer;
+}
+</style>
+</head>
+
+<body>
+
+<div id="desktop">
+
+  <div class="cloud cloud1"></div>
+  <div class="cloud cloud2"></div>
+
+  <div class="desktopIcon" id="computerIcon"
+       ondblclick="openWindow('computer')">
+    <div class="emoji">💻</div>
+    My Computer
+  </div>
+
+  <div class="desktopIcon" id="documentsIcon"
+       ondblclick="openWindow('computer')">
+    <div class="emoji">📁</div>
+    My Documents
+  </div>
+
+  <div class="desktopIcon" id="recycleIcon"
+       ondblclick="openWindow('recycle')">
+    <div class="emoji">🗑️</div>
+    Recycle Bin
+  </div>
+
+  <div class="desktopIcon" id="notepadIcon"
+       ondblclick="openWindow('notepad')">
+    <div class="emoji">📝</div>
+    Notepad
+  </div>
+
+  <!-- MY COMPUTER -->
+  <div class="window" id="computer">
+    <div class="titlebar">
+      <span>💻 My Computer</span>
+      <div class="controls">
+        <button onclick="minimizeWindow('computer')">_</button>
+        <button onclick="maximizeWindow('computer')">□</button>
+        <button onclick="closeWindow('computer')">×</button>
+      </div>
+    </div>
+
+    <div class="windowContent">
+      <div class="explorerBar">
+        Address:
+        <span class="address">My Computer</span>
+      </div>
+
+      <div class="files">
+        <div class="file">
+          <span class="fileIcon">💽</span>
+          Local Disk (C:)
+        </div>
+
+        <div class="file">
+          <span class="fileIcon">💿</span>
+          CD Drive
+        </div>
+
+        <div class="file">
+          <span class="fileIcon">🖨️</span>
+          Printers
+        </div>
+
+        <div class="file">
+          <span class="fileIcon">📂</span>
+          Shared Documents
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- RECYCLE -->
+  <div class="window" id="recycle">
+    <div class="titlebar">
+      <span>🗑️ Recycle Bin</span>
+      <div class="controls">
+        <button onclick="minimizeWindow('recycle')">_</button>
+        <button onclick="maximizeWindow('recycle')">□</button>
+        <button onclick="closeWindow('recycle')">×</button>
+      </div>
+    </div>
+
+    <div class="windowContent">
+      <div style="text-align:center;padding:70px">
+        <div style="font-size:65px">🗑️</div>
+        <h2>Recycle Bin</h2>
+        <p>The Recycle Bin is empty.</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- NOTEPAD -->
+  <div class="window" id="notepad">
+    <div class="titlebar">
+      <span>📝 Untitled - Notepad</span>
+      <div class="controls">
+        <button onclick="minimizeWindow('notepad')">_</button>
+        <button onclick="maximizeWindow('notepad')">□</button>
+        <button onclick="closeWindow('notepad')">×</button>
+      </div>
+    </div>
+
+    <div class="windowContent">
+      <textarea placeholder="Ketik sesuatu..."></textarea>
+    </div>
+  </div>
+
+  <!-- PAINT -->
+  <div class="window" id="paint">
+    <div class="titlebar">
+      <span>🎨 Paint</span>
+      <div class="controls">
+        <button onclick="minimizeWindow('paint')">_</button>
+        <button onclick="maximizeWindow('paint')">□</button>
+        <button onclick="closeWindow('paint')">×</button>
+      </div>
+    </div>
+
+    <div class="windowContent">
+      <div class="paintArea">
+        <div class="paintTools">
+          <button onclick="clearPaint()">New</button>
+          <button onclick="setPaintColor('#000000')">Black</button>
+          <button onclick="setPaintColor('#ff0000')">Red</button>
+          <button onclick="setPaintColor('#0000ff')">Blue</button>
+          <button onclick="setPaintColor('#00aa00')">Green</button>
+        </div>
+        <canvas id="paintCanvas"></canvas>
+      </div>
+    </div>
+  </div>
+
+  <!-- CALCULATOR -->
+  <div class="window" id="calculator">
+    <div class="titlebar">
+      <span>🧮 Calculator</span>
+      <div class="controls">
+        <button onclick="minimizeWindow('calculator')">_</button>
+        <button onclick="maximizeWindow('calculator')">□</button>
+        <button onclick="closeWindow('calculator')">×</button>
+      </div>
+    </div>
+
+    <div class="windowContent">
+      <div class="calculator">
+        <input id="calcDisplay" readonly>
+
+        <div class="calcGrid">
+          <button onclick="calc('7')">7</button>
+          <button onclick="calc('8')">8</button>
+          <button onclick="calc('9')">9</button>
+          <button onclick="calc('/')">÷</button>
+
+          <button onclick="calc('4')">4</button>
+          <button onclick="calc('5')">5</button>
+          <button onclick="calc('6')">6</button>
+          <button onclick="calc('*')">×</button>
+
+          <button onclick="calc('1')">1</button>
+          <button onclick="calc('2')">2</button>
+          <button onclick="calc('3')">3</button>
+          <button onclick="calc('-')">−</button>
+
+          <button onclick="calc('0')">0</button>
+          <button onclick="calc('.')">.</button>
+          <button onclick="calculate()">=</button>
+          <button onclick="calc('+')">+</button>
+
+          <button onclick="clearCalc()" style="grid-column:span 4">Clear</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- INTERNET EXPLORER -->
+  <div class="window" id="browser">
+    <div class="titlebar">
+      <span>🌐 Internet Explorer</span>
+      <div class="controls">
+        <button onclick="minimizeWindow('browser')">_</button>
+        <button onclick="maximizeWindow('browser')">□</button>
+        <button onclick="closeWindow('browser')">×</button>
+      </div>
+    </div>
+
+    <div class="windowContent browser">
+      <div class="browserTools">
+        <input id="urlInput" value="http://www.example.com">
+        <button onclick="fakeBrowse()">Go</button>
+      </div>
+
+      <div class="browserPage" id="browserPage">
+        <div class="ieLogo">e</div>
+        <h1>Internet Explorer</h1>
+        <p>Welcome to the Windows XP Simulator!</p>
+        <hr>
+        <p>Ini adalah simulasi browser, bukan browser internet sungguhan.</p>
+      </div>
+    </div>
+  </div>
+
+</div>
+
+<!-- START MENU -->
+<div id="startMenu">
+
+  <div class="startHeader">
+    🪟 Windows XP
+    <br>
+    <small>Welcome</small>
+  </div>
+
+  <div class="startBody">
+
+    <div class="programs">
+
+      <div class="program"
+           onclick="launch('browser')">
+        🌐 Internet Explorer
+      </div>
+
+      <div class="program"
+           onclick="launch('notepad')">
+        📝 Notepad
+      </div>
+
+      <div class="program"
+           onclick="launch('paint')">
+        🎨 Paint
+      </div>
+
+      <div class="program"
+           onclick="launch('calculator')">
+        🧮 Calculator
+      </div>
+
+      <div class="program"
+           onclick="launch('computer')">
+        💻 My Computer
+      </div>
+
+      <div class="program">
+        🎵 Windows Media Player
+      </div>
+
+      <div class="program">
+        🎮 Games
+      </div>
+
+    </div>
+
+    <div class="startRight">
+
+      <b>My Documents</b>
+
+      <div>📁 My Pictures</div>
+      <div>🎵 My Music</div>
+      <div>🎮 My Games</div>
+
+      <hr>
+
+      <div>⚙️ Control Panel</div>
+      <div>🔍 Search</div>
+      <div>❓ Help and Support</div>
+
+    </div>
+
+  </div>
+
+  <div class="startFooter">
+    <button class="powerButton" onclick="shutdown()">
+      🔴 Turn Off Computer
+    </button>
+  </div>
+
+</div>
+
+<!-- TASKBAR -->
+<div id="taskbar">
+
+  <button id="startButton" onclick="toggleStart()">
+    🪟 Start
+  </button>
+
+  <div id="taskButtons"></div>
+
+  <div id="clock">00:00</div>
+
+</div>
+
+<!-- RIGHT CLICK MENU -->
+<div id="contextMenu">
+
+  <div class="contextItem" onclick="refreshDesktop()">
+    🔄 Refresh
+  </div>
+
+  <div class="contextItem" onclick="openWindow('computer')">
+    💻 Open My Computer
+  </div>
+
+  <div class="contextItem" onclick="openWindow('notepad')">
+    📝 New Notepad
+  </div>
+
+  <div class="contextItem">
+    🎨 Properties
+  </div>
+
+</div>
+
+<!-- SHUTDOWN -->
+<div id="shutdownScreen">
+  <div style="font-size:50px">🪟</div>
+  <div>Windows XP</div>
+  <p>Windows is shutting down...</p>
+</div>
+
+<script>
+let topZ=1000;
+const opened={};
+
+/* START MENU */
+function toggleStart(){
+  const menu=document.getElementById("startMenu");
+
+  menu.style.display =
+    menu.style.display==="block"
+    ? "none"
+    : "block";
+}
+
+function closeStart(){
+  document.getElementById("startMenu").style.display="none";
+}
+
+/* LAUNCH */
+function launch(id){
+  closeStart();
+  openWindow(id);
+}
+
+/* OPEN WINDOW */
+function openWindow(id){
+
+  const win=document.getElementById(id);
+  if(!win)return;
+
+  win.style.display="block";
+  win.style.zIndex=++topZ;
+
+  createTaskButton(id);
+
+  activateTask(id);
+
+  if(id==="paint"){
+    setTimeout(initPaint,50);
+  }
+}
+
+/* TASKBAR BUTTON */
+function createTaskButton(id){
+
+  if(document.getElementById("task-"+id))return;
+
+  const task=document.createElement("button");
+
+  task.className="taskButton";
+  task.id="task-"+id;
+
+  const names={
+    computer:"💻 My Computer",
+    recycle:"🗑️ Recycle Bin",
+    notepad:"📝 Notepad",
+    paint:"🎨 Paint",
+    calculator:"🧮 Calculator",
+    browser:"🌐 Internet Explorer"
+  };
+
+  task.textContent=names[id]||id;
+
+  task.onclick=function(){
+
+    const win=document.getElementById(id);
+
+    if(win.style.display==="none"){
+      win.style.display="block";
+      win.style.zIndex=++topZ;
+    }
+    else if(win.style.zIndex==topZ){
+      win.style.display="none";
+    }
+    else{
+      win.style.display="block";
+      win.style.zIndex=++topZ;
+    }
+
+    activateTask(id);
+  };
+
+  document.getElementById("taskButtons").appendChild(task);
+}
+
+/* ACTIVATE TASK */
+function activateTask(id){
+
+  document.querySelectorAll(".taskButton")
+    .forEach(x=>x.classList.remove("active"));
+
+  const task=document.getElementById("task-"+id);
+
+  if(task)task.classList.add("active");
+}
+
+/* CLOSE */
+function closeWindow(id){
+
+  const win=document.getElementById(id);
+
+  if(!win)return;
+
+  win.style.display="none";
+
+  const task=document.getElementById("task-"+id);
+
+  if(task)task.remove();
+
+  delete opened[id];
+}
+
+/* MINIMIZE */
+function minimizeWindow(id){
+
+  const win=document.getElementById(id);
+
+  win.style.display="none";
+
+  const task=document.getElementById("task-"+id);
+
+  if(task)task.classList.remove("active");
+}
+
+/* MAXIMIZE */
+function maximizeWindow(id){
+
+  const win=document.getElementById(id);
+
+  win.classList.toggle("maximized");
+
+  win.style.zIndex=++topZ;
+}
+
+/* BRING TO FRONT */
+document.querySelectorAll(".window").forEach(win=>{
+
+  win.addEventListener("mousedown",function(){
+
+    topZ++;
+
+    win.style.zIndex=topZ;
+
+    const id=win.id;
+
+    activateTask(id);
+
+  });
+
+});
+
+/* DRAG WINDOWS */
+document.querySelectorAll(".titlebar").forEach(bar=>{
+
+  let dragging=false;
+  let offsetX=0;
+  let offsetY=0;
+
+  bar.addEventListener("mousedown",function(e){
+
+    const win=bar.parentElement;
+
+    if(win.classList.contains("maximized"))return;
+
+    dragging=true;
+
+    const rect=win.getBoundingClientRect();
+
+    offsetX=e.clientX-rect.left;
+    offsetY=e.clientY-rect.top;
+
+    win.style.transform="none";
+
+    e.preventDefault();
+
+  });
+
+  document.addEventListener("mousemove",function(e){
+
+    if(!dragging)return;
+
+    const win=bar.parentElement;
+
+    win.style.left=(e.clientX-offsetX)+"px";
+    win.style.top=(e.clientY-offsetY)+"px";
+
+  });
+
+  document.addEventListener("mouseup",function(){
+
+    dragging=false;
+
+  });
+
+});
+
+/* CLOCK */
+function updateClock(){
+
+  const d=new Date();
+
+  const h=String(d.getHours()).padStart(2,"0");
+  const m=String(d.getMinutes()).padStart(2,"0");
+
+  document.getElementById("clock").textContent=h+":"+m;
+}
+
+setInterval(updateClock,1000);
+updateClock();
+
+/* CALCULATOR */
+function calc(value){
+
+  document.getElementById("calcDisplay").value+=value;
+
+}
+
+function clearCalc(){
+
+  document.getElementById("calcDisplay").value="";
+
+}
+
+function calculate(){
+
+  const display=document.getElementById("calcDisplay");
+
+  try{
+
+    if(!/^[0-9+\-*/.() ]+$/.test(display.value)){
+      display.value="Error";
+      return;
+    }
+
+    display.value=Function(
+      "return "+display.value
+    )();
+
+  }catch{
+
+    display.value="Error";
+
+  }
+
+}
+
+/* INTERNET EXPLORER */
+function fakeBrowse(){
+
+  const input=document.getElementById("urlInput");
+  const page=document.getElementById("browserPage");
+
+  page.innerHTML=
+    "<div class='ieLogo'>e</div>"+
+    "<h1>Internet Explorer</h1>"+
+    "<p>Simulasi membuka:</p>"+
+    "<h3>"+escapeHTML(input.value)+"</h3>"+
+    "<hr>"+
+    "<p>🌐 Ini adalah halaman simulasi Windows XP.</p>";
+
+}
+
+function escapeHTML(text){
+
+  return text.replace(/[&<>"']/g,function(char){
+
+    const map={
+      "&":"&amp;",
+      "<":"&lt;",
+      ">":"&gt;",
+      '"':"&quot;",
+      "'":"&#039;"
+    };
+
+    return map[char];
+
+  });
+
+}
+
+/* PAINT */
+let paintCanvas;
+let paintCtx;
+let painting=false;
+let paintColor="#000000";
+
+function initPaint(){
+
+  paintCanvas=document.getElementById("paintCanvas");
+
+  if(!paintCanvas)return;
+
+  const rect=paintCanvas.getBoundingClientRect();
+
+  if(paintCanvas.width!==Math.floor(rect.width) ||
+     paintCanvas.height!==Math.floor(rect.height)){
+
+    paintCanvas.width=Math.floor(rect.width);
+    paintCanvas.height=Math.floor(rect.height);
+
+    paintCtx=paintCanvas.getContext("2d");
+
+    paintCtx.fillStyle="white";
+    paintCtx.fillRect(
+      0,0,
+      paintCanvas.width,
+      paintCanvas.height
+    );
+
+  }
+
+  paintCanvas.onmousedown=function(e){
+
+    painting=true;
+
+    drawPaint(e);
+
+  };
+
+  paintCanvas.onmousemove=function(e){
+
+    if(painting)drawPaint(e);
+
+  };
+
+  paintCanvas.onmouseup=function(){
+
+    painting=false;
+
+  };
+
+  paintCanvas.onmouseleave=function(){
+
+    painting=false;
+
+  };
+
+}
+
+function drawPaint(e){
+
+  const rect=paintCanvas.getBoundingClientRect();
+
+  paintCtx.fillStyle=paintColor;
+
+  paintCtx.beginPath();
+
+  paintCtx.arc(
+    e.clientX-rect.left,
+    e.clientY-rect.top,
+    4,
+    0,
+    Math.PI*2
+  );
+
+  paintCtx.fill();
+
+}
+
+function setPaintColor(color){
+
+  paintColor=color;
+
+}
+
+function clearPaint(){
+
+  initPaint();
+
+  paintCtx.fillStyle="white";
+
+  paintCtx.fillRect(
+    0,
+    0,
+    paintCanvas.width,
+    paintCanvas.height
+  );
+
+}
+
+/* RIGHT CLICK */
+document.getElementById("desktop").addEventListener(
+  "contextmenu",
+  function(e){
+
+    e.preventDefault();
+
+    const menu=document.getElementById("contextMenu");
+
+    menu.style.left=e.clientX+"px";
+    menu.style.top=e.clientY+"px";
+    menu.style.display="block";
+
+  }
+);
+
+document.addEventListener("click",function(){
+
+  document.getElementById("contextMenu").style.display="none";
+
+});
+
+/* REFRESH */
+function refreshDesktop(){
+
+  document.body.style.opacity="0.5";
+
+  setTimeout(()=>{
+
+    document.body.style.opacity="1";
+
+  },150);
+
+}
+
+/* SHUTDOWN */
+function shutdown(){
+
+  closeStart();
+
+  document.getElementById("shutdownScreen").style.display="flex";
+
+  setTimeout(function(){
+
+    document.getElementById("shutdownScreen").innerHTML=
+      "<div style='font-size:50px'>🪟</div>"+
+      "<div>Windows XP</div>"+
+      "<p>It is now safe to turn off your computer.</p>"+
+      "<button onclick='location.reload()'>Restart Simulator</button>";
+
+  },2200);
+
+}
+
+/* ESC CLOSE START */
+document.addEventListener("keydown",function(e){
+
+  if(e.key==="Escape"){
+
+    closeStart();
+
+  }
+
+});
+
+/* DOUBLE CLICK DESKTOP */
+document.getElementById("desktop").addEventListener(
+  "dblclick",
+  function(e){
+
+    if(e.target===this){
+
+      openWindow("notepad");
+
+    }
+
+  }
+);
+</script>
+
+</body>
+</html>
